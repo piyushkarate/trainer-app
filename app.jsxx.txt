@@ -1,0 +1,53 @@
+import React, { useState } from 'react';
+import { createClient } from '@supabase/supabase-js';
+
+// Replace with your keys from Step 1
+const supabase = createClient('YOUR_SUPABASE_URL', 'YOUR_SUPABASE_ANON_KEY');
+
+const trainers = ["PIYUSH", "MEGHA", "PROSANTO", "ABHIJIT", "KARAN", "TANUSHRE", "SUDIPA", "TANISQ"];
+const dojos = ["CES", "ATLANTA CLUB", "SULEKHA", "RAIPUR"];
+
+export default function App() {
+  const [form, setForm] = useState({ trainer: '', dojo: '', date: new Date().toISOString().split('T')[0] });
+  const [msg, setMsg] = useState('');
+
+  const submit = async (e) => {
+    e.preventDefault();
+    setMsg('Saving...');
+    const { error } = await supabase.from('attendance').insert([
+      { trainer_name: form.trainer, dojo_location: form.dojo, class_date: form.date }
+    ]);
+    if (error) setMsg('Error: ' + error.message);
+    else {
+      setMsg('✅ Attendance Marked!');
+      setForm({ ...form, trainer: '', dojo: '' }); // Reset
+    }
+  };
+
+  return (
+    <div style={{ padding: '20px', maxWidth: '400px', margin: 'auto', fontFamily: 'Arial' }}>
+      <h2 style={{ textAlign: 'center', color: '#333' }}>Dojo Check-in</h2>
+      <form onSubmit={submit} style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
+        <select required value={form.trainer} onChange={e => setForm({...form, trainer: e.target.value})} style={s.input}>
+          <option value="">-- Select Your Name --</option>
+          {trainers.map(t => <option key={t} value={t}>{t}</option>)}
+        </select>
+
+        <select required value={form.dojo} onChange={e => setForm({...form, dojo: e.target.value})} style={s.input}>
+          <option value="">-- Select Dojo --</option>
+          {dojos.map(d => <option key={d} value={d}>{d}</option>)}
+        </select>
+
+        <input type="date" value={form.date} onChange={e => setForm({...form, date: e.target.value})} style={s.input} />
+
+        <button type="submit" style={s.btn}>Mark Present</button>
+        {msg && <p style={{ textAlign: 'center', fontWeight: 'bold' }}>{msg}</p>}
+      </form>
+    </div>
+  );
+}
+
+const s = {
+  input: { padding: '12px', fontSize: '16px', borderRadius: '8px', border: '1px solid #ccc' },
+  btn: { padding: '15px', fontSize: '16px', backgroundColor: '#2563eb', color: 'white', border: 'none', borderRadius: '8px', cursor: 'pointer' }
+};
